@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Entry Form</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .toast-enter {
+      animation: slideUp 0.25s ease-out forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, 12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 min-h-screen py-8 px-4 sm:px-6">
+  <main class="max-w-3xl mx-auto space-y-6">
+    <!-- Form Card -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div
+        class="bg-gradient-to-r from-indigo-900 to-blue-800 px-6 py-5 text-white flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight">Data Entry Form</h1>
+          <p class="text-blue-100 text-sm mt-1">Sign in form — saves entries locally and exports to <code
+              class="bg-white/15 px-1.5 py-0.5 rounded text-xs">file.csv</code></p>
+        </div>
+        <a href="./index.html"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium border border-white/20 transition whitespace-nowrap">
+          &larr; Back to Portfolio
+        </a>
+      </div>
+
+      <form id="dataForm" class="p-6 space-y-5" novalidate>
+        <!-- First & Last Name -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="firstName" class="block text-sm font-medium text-slate-700 mb-1.5">First Name</label>
+            <input type="text" id="firstName" name="firstName" placeholder="Enter first name"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+              required>
+          </div>
+          <div>
+            <label for="lastName" class="block text-sm font-medium text-slate-700 mb-1.5">Last Name</label>
+            <input type="text" id="lastName" name="lastName" placeholder="Enter last name"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition"
+              required>
+          </div>
+        </div>
+
+        <!-- Birth Date & Gender -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="birthDate" class="block text-sm font-medium text-slate-700 mb-1.5">Birth Date</label>
+            <input type="date" id="birthDate" name="birthDate"
+              class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition">
+          </div>
+          <div>
+            <span class="block text-sm font-medium text-slate-700 mb-1.5">Gender</span>
+            <div class="flex items-center gap-4 pt-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 select-none">
+                <input type="radio" name="gender" value="male"
+                  class="w-4 h-4 text-blue-700 border-slate-300 focus:ring-blue-600">
+                <span>Male</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700 select-none">
+                <input type="radio" name="gender" value="female"
+                  class="w-4 h-4 text-blue-700 border-slate-300 focus:ring-blue-600">
+                <span>Female</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address -->
+        <div>
+          <label for="address" class="block text-sm font-medium text-slate-700 mb-1.5">Address</label>
+          <textarea id="address" name="address" rows="4" placeholder="Enter full address"
+            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-600 transition resize-y"></textarea>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-3 pt-2">
+          <button type="submit" id="saveBtn"
+            class="inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-blue-700 hover:bg-blue-800 active:bg-blue-900 text-white text-sm font-medium shadow-sm transition cursor-pointer">
+            Save
+          </button>
+          <button type="button" id="clearBtn"
+            class="inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white hover:bg-slate-100 active:bg-slate-200 text-slate-700 border border-slate-300 text-sm font-medium transition cursor-pointer">
+            Clear
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Saved Records Section -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base font-semibold text-slate-800">Saved Records</h2>
+          <span id="recordCount"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-100">0</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="copyCsvBtn"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled>
+            Copy CSV
+          </button>
+          <button type="button" id="downloadCsvBtn"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled>
+            Download file.csv
+          </button>
+          <button type="button" id="clearAllBtn"
+            class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-red-600 hover:bg-red-50 border border-transparent hover:border-red-100 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled>
+            Delete All
+          </button>
+        </div>
+      </div>
+
+      <div id="recordsContainer" class="overflow-x-auto">
+        <div id="emptyState" class="px-6 py-10 text-center text-sm text-slate-500">
+          No records saved yet. Fill out the form above and click <strong class="text-slate-700">Save</strong>.
+        </div>
+        <table id="recordsTable" class="hidden w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wide border-b border-slate-200">
+              <th class="py-3 px-4 font-semibold">#</th>
+              <th class="py-3 px-4 font-semibold">First Name</th>
+              <th class="py-3 px-4 font-semibold">Last Name</th>
+              <th class="py-3 px-4 font-semibold">Gender</th>
+              <th class="py-3 px-4 font-semibold">Birth Date</th>
+              <th class="py-3 px-4 font-semibold">Address</th>
+              <th class="py-3 px-4 font-semibold text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="text-center text-xs text-slate-400">
+      Data is stored locally in your browser. Click <strong>Download file.csv</strong> to export all entries.
+    </p>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-medium shadow-lg z-50">
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirmModal"
+    class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-xl border border-slate-200 max-w-sm w-full p-6 space-y-4">
+      <h3 class="text-base font-semibold text-slate-900">Delete all saved records?</h3>
+      <p class="text-sm text-slate-600">This clears all entries stored in this browser. Export <code>file.csv</code>
+        first if you want to keep a copy.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelModalBtn" type="button"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer">Cancel</button>
+        <button id="confirmDeleteAllBtn" type="button"
+          class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition cursor-pointer">Delete
+          All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'pythonForm_web_records_v1';
+      let records = loadRecords();
+      let toastTimer = null;
+
+      const form = document.getElementById('dataForm');
+      const firstNameEl = document.getElementById('firstName');
+      const lastNameEl = document.getElementById('lastName');
+      const birthDateEl = document.getElementById('birthDate');
+      const addressEl = document.getElementById('address');
+      const clearBtn = document.getElementById('clearBtn');
+      const recordCountEl = document.getElementById('recordCount');
+      const emptyStateEl = document.getElementById('emptyState');
+      const recordsTableEl = document.getElementById('recordsTable');
+      const recordsBodyEl = document.getElementById('recordsBody');
+      const copyCsvBtn = document.getElementById('copyCsvBtn');
+      const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+      const clearAllBtn = document.getElementById('clearAllBtn');
+      const toastEl = document.getElementById('toast');
+      const confirmModalEl = document.getElementById('confirmModal');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      const confirmDeleteAllBtn = document.getElementById('confirmDeleteAllBtn');
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function persistRecords() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          // Storage may be disabled or full; keep records in memory
+        }
+      }
+
+      function showToast(message) {
+        if (toastTimer) clearTimeout(toastTimer);
+        toastEl.textContent = message;
+        toastEl.classList.remove('hidden', 'toast-enter');
+        void toastEl.offsetWidth;
+        toastEl.classList.add('toast-enter');
+        toastTimer = setTimeout(function () {
+          toastEl.classList.add('hidden');
+        }, 2500);
+      }
+
+      function getSelectedGender() {
+        const checked = form.querySelector('input[name="gender"]:checked');
+        return checked ? checked.value : 'none';
+      }
+
+      function clearForm() {
+        firstNameEl.value = '';
+        lastNameEl.value = '';
+        birthDateEl.value = '';
+        addressEl.value = '';
+        const radios = form.querySelectorAll('input[name="gender"]');
+        radios.forEach(function (r) { r.checked = false; });
+        firstNameEl.focus();
+      }
+
+      function escapeCsvCell(value) {
+        const str = String(value == null ? '' : value);
+        if (/[",\r\n]/.test(str)) {
+          return '"' + str.replace(/"/g, '""') + '"';
+        }
+        return str;
+      }
+
+      function buildCsvText() {
+        const header = 'First Name,Last Name,Gender,Birth Date,Address';
+        const rows = records.map(function (rec) {
+          return [
+            escapeCsvCell(rec.firstName),
+            escapeCsvCell(rec.lastName),
+            escapeCsvCell(rec.gender),
+            escapeCsvCell(rec.birthDate),
+            escapeCsvCell(rec.address)
+          ].join(',');
+        });
+        return [header].concat(rows).join('\n') + '\n';
+      }
+
+      function renderRecords() {
+        const count = records.length;
+        recordCountEl.textContent = String(count);
+
+        const hasRecords = count > 0;
+        copyCsvBtn.disabled = !hasRecords;
+        downloadCsvBtn.disabled = !hasRecords;
+        clearAllBtn.disabled = !hasRecords;
+
+        if (!hasRecords) {
+          emptyStateEl.classList.remove('hidden');
+          recordsTableEl.classList.add('hidden');
+          recordsBodyEl.innerHTML = '';
+          return;
+        }
+
+        emptyStateEl.classList.add('hidden');
+        recordsTableEl.classList.remove('hidden');
+        recordsBodyEl.innerHTML = '';
+
+        records.forEach(function (rec, idx) {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-50 transition';
+
+          const cells = [
+            { text: String(idx + 1), cls: 'py-3 px-4 text-slate-400 tabular-nums' },
+            { text: rec.firstName || '—', cls: 'py-3 px-4 font-medium text-slate-800' },
+            { text: rec.lastName || '—', cls: 'py-3 px-4 font-medium text-slate-800' },
+            { text: rec.gender || 'none', cls: 'py-3 px-4 capitalize text-slate-600' },
+            { text: rec.birthDate || '—', cls: 'py-3 px-4 text-slate-600 whitespace-nowrap' },
+            { text: rec.address || '—', cls: 'py-3 px-4 text-slate-600 max-w-xs break-words' }
+          ];
+
+          cells.forEach(function (c) {
+            const td = document.createElement('td');
+            td.className = c.cls;
+            td.textContent = c.text;
+            tr.appendChild(td);
+          });
+
+          const actionTd = document.createElement('td');
+          actionTd.className = 'py-3 px-4 text-right';
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'Remove';
+          delBtn.dataset.id = String(rec.id);
+          delBtn.className = 'text-xs font-medium text-red-600 hover:text-red-800 hover:underline cursor-pointer';
+          actionTd.appendChild(delBtn);
+          tr.appendChild(actionTd);
+
+          recordsBodyEl.appendChild(tr);
+        });
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const entry = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+          firstName: firstNameEl.value.trim(),
+          lastName: lastNameEl.value.trim(),
+          gender: getSelectedGender(),
+          birthDate: birthDateEl.value.trim(),
+          address: addressEl.value.trim()
+        };
+
+        if (!entry.firstName && !entry.lastName && !entry.birthDate && entry.gender === 'none' && !entry.address) {
+          showToast('Please enter at least one field before saving.');
+          firstNameEl.focus();
+          return;
+        }
+
+        records.push(entry);
+        persistRecords();
+        renderRecords();
+        clearForm();
+        showToast('Record saved.');
+      });
+
+      clearBtn.addEventListener('click', function () {
+        clearForm();
+        showToast('Form cleared.');
+      });
+
+      recordsBodyEl.addEventListener('click', function (e) {
+        const target = e.target;
+        if (target && target.tagName === 'BUTTON' && target.dataset.id) {
+          const idToRemove = target.dataset.id;
+          records = records.filter(function (rec) { return String(rec.id) !== idToRemove; });
+          persistRecords();
+          renderRecords();
+          showToast('Record removed.');
+        }
+      });
+
+      copyCsvBtn.addEventListener('click', function () {
+        if (!records.length) return;
+        const csv = buildCsvText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(csv).then(function () {
+            showToast('CSV copied to clipboard.');
+          }).catch(function () {
+            fallbackCopy(csv);
+          });
+        } else {
+          fallbackCopy(csv);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('CSV copied to clipboard.');
+        } catch (err) {
+          showToast('Could not copy CSV automatically.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      downloadCsvBtn.addEventListener('click', function () {
+        if (!records.length) return;
+        const csv = '\uFEFF' + buildCsvText();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'file.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Downloaded file.csv');
+      });
+
+      clearAllBtn.addEventListener('click', function () {
+        if (!records.length) return;
+        confirmModalEl.classList.remove('hidden');
+      });
+
+      cancelModalBtn.addEventListener('click', function () {
+        confirmModalEl.classList.add('hidden');
+      });
+
+      confirmModalEl.addEventListener('click', function (e) {
+        if (e.target === confirmModalEl) {
+          confirmModalEl.classList.add('hidden');
+        }
+      });
+
+      confirmDeleteAllBtn.addEventListener('click', function () {
+        records = [];
+        persistRecords();
+        renderRecords();
+        confirmModalEl.classList.add('hidden');
+        showToast('All records deleted.');
+      });
+
+      renderRecords();
+    })();
+  </script>
+</body>
+
+</html>

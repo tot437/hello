@@ -1,7 +1,17 @@
 from tkinter import *
 import tkinter as tk
 import os
-from tkcalendar import DateEntry
+
+try:
+    from tkcalendar import DateEntry
+except ImportError:
+    class DateEntry(Entry):
+        def __init__(self, master=None, **kwargs):
+            kwargs.pop("date_pattern", None)
+            kwargs.pop("background", None)
+            kwargs.pop("foreground", None)
+            kwargs.pop("borderwidth", None)
+            super().__init__(master, **kwargs)
 
 
 root= tk.Tk()
